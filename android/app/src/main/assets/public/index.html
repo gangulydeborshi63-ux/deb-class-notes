@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deborshi&#39;s class notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','Inter','system-ui','sans-serif']}}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.fbReady=new Promise(function(r){window.__fbOk=r});</script>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyArLcUozj0Iw7UdX7-LeqR2tzISBnnEhZM",
+  authDomain: "deborshi-s-class-note.firebaseapp.com",
+  projectId: "deborshi-s-class-note",
+  storageBucket: "deborshi-s-class-note.firebasestorage.app",
+  messagingSenderId: "531986337518",
+  appId: "1:531986337518:web:5958b8182f60852949edff",
+  measurementId: "G-9H427X9K21"
+};
+try{
+  const V='10.14.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+  const A=await import(B+'firebase-app.js');
+  const F=await import(B+'firebase-firestore.js');
+  const app=A.initializeApp(firebaseConfig);
+  /* Auth is loaded separately so visitors still get the notes even if the Auth SDK fails to load */
+  let AU=null;try{AU=await import(B+'firebase-auth.js')}catch(e){console.warn('Firebase Auth failed to load',e)}
+  const fbObj={db:F.getFirestore(app),doc:F.doc,onSnapshot:F.onSnapshot,setDoc:F.setDoc,increment:F.increment,deleteField:F.deleteField,auth:null};
+  if(AU){try{fbObj.auth=AU.getAuth(app);fbObj.onAuthStateChanged=AU.onAuthStateChanged;fbObj.signInWithEmailAndPassword=AU.signInWithEmailAndPassword;fbObj.signOut=AU.signOut}catch(e){console.warn('Firebase Auth init failed',e)}}
+  window.__fbOk(fbObj);
+}catch(e){console.error('Firebase failed to load',e);window.__fbOk(null)}
+</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.dark body{background:#0a0b14}.light body,body{background:#f4f5fb}
+.dark body{background:radial-gradient(900px 500px at 10% -10%,rgba(99,102,241,.25),transparent),radial-gradient(800px 500px at 100% 0,rgba(236,72,153,.18),transparent),#0a0b14}
+.glass{background:rgba(255,255,255,.75);border:1px solid rgba(15,23,42,.08);backdrop-filter:blur(14px)}
+.dark .glass{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.up{animation:up .35s ease both}
+</style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen">
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo}=React;
+const P={move:'<path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.7.9l.8 1.2a2 2 0 0 0 1.7.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="M2 13h10"/><path d="m9 16 3-3-3-3"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',unlock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',plus:'<path d="M5 12h14M12 5v14"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',chev:'<path d="m6 9 6 6 6-6"/>',file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',check:'<path d="M20 6 9 17l-5-5"/>',user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',instagram:'<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/>',github:'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',youtube:'<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',twitter:'<path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>',heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',key:'<path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>',eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',sync:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'};
+const Icon=({n,s=18,c=''})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={c} dangerouslySetInnerHTML={{__html:P[n]}}/>;
+
+const KEY='study-vault-v1',ADMIN_EMAIL='gangulydeborshi63@gmail.com',FS_COL='siteData',FS_MAIN='main',FS_COUNTS='counts',today=()=>new Date().toISOString().slice(0,10);
+const isAdminUser=u=>!!u&&(u.email||'').toLowerCase()===ADMIN_EMAIL;
+const authMsg=e=>{const c=(e&&e.code)||'';
+ if(c==='auth/invalid-email')return 'That email address is not valid.';
+ if(c==='auth/user-not-found')return 'No admin account was found for this email.';
+ if(c==='auth/wrong-password')return 'Wrong password. Please try again.';
+ if(c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'Wrong email or password. Please try again.';
+ if(c==='auth/too-many-requests')return 'Too many failed attempts. Wait a few minutes and try again.';
+ if(c==='auth/network-request-failed')return 'Network error. Check your connection and try again.';
+ if(c==='auth/user-disabled')return 'This account has been disabled.';
+ if(c==='auth/operation-not-allowed')return 'Email/Password sign-in is not enabled in the Firebase console.';
+ return (e&&e.message)||'Sign-in failed. Please try again.'};
+const SEED_PROFILE={name:'My Study Vault',bio:'',photo:''};
+const norm=(d)=>{d=d||{};const st=d.settings||{};
+ return {...d,
+  settings:{upi:'',payee:'',...st,social:{...(st.social||{})}},
+  profile:{...SEED_PROFILE,...(d.profile||{}),photo:(d.profile&&d.profile.photo)||''},
+  subjects:(Array.isArray(d.subjects)?d.subjects:[]).filter(x=>x&&x.id).map(x=>({...x,year:Math.min(4,Math.max(1,+x.year||1)),sem:Math.min(8,Math.max(1,+x.sem||1)),name:x.name||'Untitled subject'})),
+  notes:(()=>{const cnt={};return (Array.isArray(d.notes)?d.notes:[]).filter(x=>x&&x.id).map(x=>{const i=cnt[x.subjectId]=(cnt[x.subjectId]??-1)+1,o=parseFloat(x.order);return {...x,title:x.title||'Untitled note',module:x.module||'',type:x.type||'PDF',url:x.url||'',date:x.date||today(),order:Number.isFinite(o)?o:i}})})()}};
+const fix=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
+const SOCIALS=[{k:'linkedin',i:'linkedin',l:'LinkedIn',ph:'https://linkedin.com/in/yourname'},{k:'instagram',i:'instagram',l:'Instagram',ph:'https://instagram.com/yourname'},{k:'github',i:'github',l:'GitHub',ph:'https://github.com/yourname'},{k:'youtube',i:'youtube',l:'YouTube',ph:'https://youtube.com/@yourchannel'},{k:'x',i:'twitter',l:'X / Twitter',ph:'https://x.com/yourname'}];
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const nextOrder=(notes,sid,skip)=>{const o=notes.filter(x=>x.subjectId===sid&&x.id!==skip).map(x=>+x.order||0);return o.length?Math.max(...o)+1:0};
+const seed=()=>({settings:{upi:'',payee:'',social:{}},profile:{name:'My Study Vault',bio:'Hi! I\u2019m sharing my 4-year college notes, organised year by year and semester by semester. Free to browse and download \u2014 no sign-up needed. Hope they help you ace your exams!',photo:''},
+ subjects:[{id:'s1',year:1,sem:1,name:'Engineering Mathematics I'},{id:'s2',year:1,sem:1,name:'Physics'}],
+ notes:[{id:'n1',subjectId:'s1',title:'Matrices & Determinants \u2014 Complete Notes',module:'Unit 1',type:'PDF',url:'https://example.com/matrices.pdf',date:'2026-08-14'},
+ {id:'n2',subjectId:'s1',title:'Differential Calculus Cheat Sheet',module:'Unit 2',type:'IMG',url:'https://example.com/calculus.png',date:'2026-09-02'},
+ {id:'n3',subjectId:'s2',title:'Wave Optics \u2014 Handwritten Notes',module:'Module 3',type:'DOCX',url:'https://example.com/optics.docx',date:'2026-09-20'}]});
+const typeOf=n=>{n=(n||'').toLowerCase();if(/\.(png|jpe?g|gif|webp)(\?|$)/.test(n)||n.startsWith('data:image'))return'IMG';if(/\.docx?(\?|$)/.test(n))return'DOCX';if(/\.pptx?(\?|$)/.test(n))return'PPT';if(/\.zip(\?|$)/.test(n))return'ZIP';return'PDF'};
+const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+const shrink=f=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=256,c=document.createElement('canvas');c.width=c.height=s;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;readFile(f).then(u=>img.src=u)});
+const BADGE={PDF:'bg-rose-500/15 text-rose-600 dark:text-rose-300',DOCX:'bg-sky-500/15 text-sky-600 dark:text-sky-300',IMG:'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',PPT:'bg-amber-500/15 text-amber-600 dark:text-amber-300',ZIP:'bg-violet-500/15 text-violet-600 dark:text-violet-300'};
+const fmtDate=d=>{const t=new Date(d+'T00:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+
+/* ---------- Supabase Storage (files) ---------- */
+const SUPABASE_URL='https://dtiorfxbondyfvovfsly.supabase.co',SUPABASE_ANON_KEY='sb_publishable_H-XZfhVi33PmOtg4zu4Ubg_z8biYKbW',SUPABASE_BUCKET='notes',MAX_MB=50;
+let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){console.warn('Supabase client unavailable',e)}
+const sbHeaders=()=>{const h={apikey:SUPABASE_ANON_KEY};if(SUPABASE_ANON_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_ANON_KEY;return h};
+const sbObj=p=>`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${p.split('/').map(encodeURIComponent).join('/')}`;
+const publicUrl=p=>{try{return sb.storage.from(SUPABASE_BUCKET).getPublicUrl(p).data.publicUrl}catch(e){return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${encodeURIComponent(p)}`}};
+const uploadFile=(file,onProg)=>new Promise((res,rej)=>{
+ const path=`${Date.now()}_${file.name.replace(/[^\w.\-]+/g,'_')}`;
+ const x=new XMLHttpRequest();x.open('POST',sbObj(path));
+ const h=sbHeaders();Object.keys(h).forEach(k=>x.setRequestHeader(k,h[k]));
+ x.setRequestHeader('x-upsert','false');x.setRequestHeader('cache-control','max-age=3600');
+ x.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+ x.upload.onprogress=e=>{if(e.lengthComputable)onProg(Math.min(99,Math.round(e.loaded/e.total*100)))};
+ x.onload=()=>{if(x.status>=200&&x.status<300){onProg(100);res({path,url:publicUrl(path)})}
+  else{let m='HTTP '+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}
+   rej(new Error(/row-level|polic/i.test(m)?m+' (the bucket needs an INSERT policy for anon)':m))}};
+ x.onerror=()=>rej(new Error('network error'));x.send(file)});
+const delFile=async p=>{if(!p)return true;try{const r=await fetch(sbObj(p),{method:'DELETE',headers:sbHeaders()});if(!r.ok)throw new Error('HTTP '+r.status);return true}catch(e){console.warn('Storage delete failed',e);return false}};
+const cleanTitle=n=>(n||'').replace(/^\d{8,}[_-]?/,'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()||n;
+const sameUrl=(a,b)=>{const f=u=>{try{return decodeURIComponent(u||'')}catch(e){return u||''}};return f(a)===f(b)};
+const listBucket=async()=>{if(!sb)throw new Error('Supabase client not loaded');const out=[],PAGE=100;
+ for(let off=0;off<5000;off+=PAGE){
+  const {data,error}=await sb.storage.from(SUPABASE_BUCKET).list('',{limit:PAGE,offset:off,sortBy:{column:'created_at',order:'desc'}});
+  if(error)throw error;const rows=data||[];out.push(...rows);if(rows.length<PAGE)break}
+ return out.filter(f=>f&&f.name&&f.name!=='.emptyFolderPlaceholder'&&f.id)};
+const inp='w-full rounded-xl px-3 py-2.5 text-sm bg-white/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 outline-none focus:ring-2 focus:ring-indigo-500/60 placeholder:text-slate-400';
+const btn='inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition hover:-translate-y-0.5 active:translate-y-0';
+const pri=btn+' bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/25';
+const sec=btn+' glass hover:bg-slate-500/10';
+
+function Modal({title,onClose,children}){return <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 bg-black/60 backdrop-blur-sm" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
+ <div className="up w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl">
+ <div className="flex items-center justify-between mb-4"><h3 className="font-bold text-lg">{title}</h3><button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-500/10"><Icon n="x"/></button></div>{children}</div></div>}
+const Field=({l,children})=><label className="block mb-3"><span className="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">{l}</span>{children}</label>;
+
+function App(){
+ const [db,setDb]=useState(()=>norm(seed()));
+ const dbRef=useRef(db),fbRef=useRef(null),pend=useRef(null);dbRef.current=db;
+ const [loading,setLoading]=useState(true),[counts,setCounts]=useState({});
+ const [dark,setDark]=useState(()=>{try{return localStorage.getItem(KEY+'-theme')!=='light'}catch(e){return true}});
+ const [year,setYear]=useState(1),[admin,setAdmin]=useState(false),[q,setQ]=useState('');
+ const [modal,setModal]=useState(null),[toast,setToast]=useState(null),[open,setOpen]=useState({});
+ const importRef=useRef();
+ useEffect(()=>{document.documentElement.classList.toggle('dark',dark);try{localStorage.setItem(KEY+'-theme',dark?'dark':'light')}catch(e){}},[dark]);
+ useEffect(()=>{let alive=true,ready=false;const offs=[];
+  const fail=m=>{if(!alive||ready)return;ready=true;setLoading(false);say(m,'err')};
+  const to=setTimeout(()=>fail('Could not reach the cloud \u2014 showing sample data (changes will not be saved)'),12000);
+  Promise.race([window.fbReady,new Promise(r=>setTimeout(()=>r(null),12000))]).then(fb=>{
+   if(!alive)return;if(!fb)return fail('Firebase failed to load \u2014 showing sample data');
+   fbRef.current=fb;
+   const main=fb.doc(fb.db,FS_COL,FS_MAIN);
+   /* Admin Mode is driven ONLY by Firebase Auth: the session persists across refreshes until Logout Admin */
+   if(fb.auth&&fb.onAuthStateChanged){offs.push(fb.onAuthStateChanged(fb.auth,u=>{
+    if(isAdminUser(u))setAdmin(true);
+    else{setAdmin(false);if(u)fb.signOut(fb.auth).catch(()=>{})}
+   },e=>console.warn('Auth state error',e)))}
+   offs.push(fb.onSnapshot(main,s=>{
+    if(s.exists()){try{setDb(norm(s.data()))}catch(err){console.error('Bad data in '+FS_COL+'/'+FS_MAIN,err);setDb(norm(seed()))}
+     if(!ready){ready=true;clearTimeout(to);setLoading(false)}}
+    else{console.warn('Firestore document '+FS_COL+'/'+FS_MAIN+' does not exist \u2014 showing sample data, nothing was written');
+     if(!ready){ready=true;clearTimeout(to);setLoading(false);say('No data found at '+FS_COL+'/'+FS_MAIN+' \u2014 showing sample data (nothing overwritten)','err')}}
+   },e=>ready?say('Cloud sync error: '+e.message,'err'):fail('Cloud error: '+e.message)));
+   offs.push(fb.onSnapshot(fb.doc(fb.db,FS_COL,FS_COUNTS),s=>setCounts((s.exists()&&s.data()&&s.data().counts)||{}),()=>{}));
+  });
+  return()=>{alive=false;clearTimeout(to);offs.forEach(o=>o())}},[]);
+ const say=(m,t='ok')=>{if(pend.current&&t==='ok'){pend.current.msg=m;return}setToast({m,t});clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(null),3200)};
+ const write=async(id,data)=>{const fb=fbRef.current;if(!fb)throw new Error('not connected to the cloud');
+  if(!fb.auth||!isAdminUser(fb.auth.currentUser))throw new Error('please sign in as admin first');
+  await Promise.race([fb.setDoc(fb.doc(fb.db,FS_COL,id),data),new Promise((_,j)=>setTimeout(()=>j(new Error('timed out \u2014 check your connection (it will sync when you are back online)')),10000))])};
+ const upd=async f=>{const ctx={msg:'Saved'};pend.current=ctx;await 0;
+  try{const next=JSON.parse(JSON.stringify(norm(f(dbRef.current))));
+   if(JSON.stringify(next).length>950000)throw new Error('too much data for one Firestore document (1 MB) \u2014 use download links instead of uploaded files');
+   await write('main',next);pend.current=null;say(ctx.msg+' \u00b7 synced to cloud')}
+  catch(e){pend.current=null;say('Could not save: '+e.message,'err')}};
+ const login=async(email,pw)=>{const fb=fbRef.current;
+  if(!fb||!fb.auth)throw new Error('Sign-in is unavailable right now. Check your connection and reload the page.');
+  const cred=await fb.signInWithEmailAndPassword(fb.auth,String(email).trim(),pw);
+  if(!isAdminUser(cred.user)){try{await fb.signOut(fb.auth)}catch(e){}throw new Error('This account is not authorized for Admin Mode.')}
+  setAdmin(true);setModal(null);say('Admin mode unlocked')};
+ const logout=async()=>{try{const fb=fbRef.current;if(fb&&fb.auth)await fb.signOut(fb.auth)}catch(e){console.warn('Sign-out failed',e)}
+  setAdmin(false);setModal(null);say('Admin logged out')};
+ const pay=a=>db.settings.upi?setModal({t:'pay',amt:a}):say(admin?'Add your UPI ID in Admin → Settings first':'Donations are not set up yet','err');
+ const sems=[year*2-1,year*2];
+ const ql=q.trim().toLowerCase();
+ const subjLabel=s=>`${ORD[s.year-1]} Year \u00b7 ${ORD[s.sem-1]} Sem`;
+
+ const cRef=fb=>fb.doc(fb.db,FS_COL,FS_COUNTS);
+ const track=n=>{try{const fb=fbRef.current;if(!fb)return;Promise.resolve(fb.setDoc(cRef(fb),{counts:{[n.id]:fb.increment(1)}},{merge:true})).catch(e=>console.warn('Download count skipped',e))}catch(e){console.warn('Download count skipped',e)}};
+ const dropCounts=ids=>{const fb=fbRef.current;if(!fb||!ids.length)return;const o={};ids.forEach(i=>o[i]=fb.deleteField());fb.setDoc(cRef(fb),{counts:o},{merge:true}).catch(()=>{})};
+ const resetCount=async n=>{try{const fb=fbRef.current;if(!fb)throw new Error('not connected to the cloud');await fb.setDoc(cRef(fb),{counts:{[n.id]:0}},{merge:true});say('Download count reset \u00b7 synced to cloud')}catch(e){say('Could not reset: '+e.message,'err')}};
+ const download=n=>{
+  if(!n.url){say('This note has no file or link yet','err');return}
+  if(n.url.startsWith('data:')||n.url.startsWith(SUPABASE_URL+'/storage/')){
+   const a=document.createElement('a');
+   if(n.url.startsWith('data:')){a.href=n.url;a.download=n.fileName||n.title}
+   else{a.href=n.url+(n.url.includes('?')?'&':'?')+'download='+encodeURIComponent(n.fileName||'');a.download=n.fileName||''}
+   a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+  else window.open(n.url,'_blank','noopener');
+  track(n);say(`Downloading \u201c${n.title}\u201d`)};
+ const syncImport=(sel,subjectId,newSubj)=>{
+  const fresh=sel.filter(i=>!dbRef.current.notes.some(n=>sameUrl(n.url,i.url)||(n.path&&n.path===i.path)));
+  if(!fresh.length){setModal(null);say('Nothing new to import \u2014 all files already exist');return}
+  upd(d=>{const have=d.notes;const add=fresh.filter(i=>!have.some(n=>sameUrl(n.url,i.url)||(n.path&&n.path===i.path)));
+   return {...d,subjects:newSubj&&!d.subjects.some(x=>x.id===newSubj.id)?[...d.subjects,newSubj]:d.subjects,
+    notes:[...have,...add.map((i,k)=>({id:uid(),subjectId,order:nextOrder(have,subjectId)+k,title:(i.title||'').trim()||i.fileName,module:'',type:i.type,url:i.url,path:i.path,fileName:i.fileName,size:i.size,date:i.date}))]}});
+  setModal(null);if(newSubj)setYear(newSubj.year);
+  const allPdf=fresh.every(i=>i.type==='PDF'),k=fresh.length;
+  say(`Synced ${k} ${allPdf?'PDF':'file'}${k===1?'':'s'} from Supabase!`)};
+ const exportJson=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='study-vault-backup.json';a.click();say('Backup exported')};
+ const importJson=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.subjects||!d.notes||!d.profile)throw 0;upd(()=>norm(d));say('Backup imported')}catch(x){say('Invalid backup file','err')}e.target.value=''};
+
+ const moveNote=(n,dir)=>{
+  const sub=notesX.filter(x=>x.subjectId===n.subjectId),i=sub.findIndex(x=>x.id===n.id),j=i+dir;
+  if(i<0||j<0||j>=sub.length)return;
+  const ids=sub.map(x=>x.id);[ids[i],ids[j]]=[ids[j],ids[i]];
+  const pos={};ids.forEach((id,k)=>{pos[id]=k});
+  upd(d=>({...d,notes:d.notes.map(x=>pos[x.id]!==undefined?{...x,order:pos[x.id]}:x)}));
+  say('Order saved')};
+ const askDelSubject=s=>setModal({t:'del',what:'subject',name:s.name,empty:!db.notes.some(x=>x.subjectId===s.id),go:async()=>{const rs=await Promise.all(db.notes.filter(x=>x.subjectId===s.id&&x.path).map(x=>delFile(x.path)));dropCounts(db.notes.filter(x=>x.subjectId===s.id).map(x=>x.id));upd(d=>({...d,subjects:d.subjects.filter(x=>x.id!==s.id),notes:d.notes.filter(n=>n.subjectId!==s.id)}));say(rs.every(Boolean)?'Subject deleted':'Subject deleted (some files could not be removed from storage)')}});
+
+ const SubjectCard=({s,showLabel,notes})=>{
+  const isOpen=ql?true:open[s.id]!==false;
+  const full=notesX.filter(x=>x.subjectId===s.id),canOrder=admin&&notes.length===full.length;
+  return <div className="glass rounded-2xl overflow-hidden up transition hover:shadow-xl hover:shadow-indigo-500/10">
+   <div className="flex items-center gap-2 p-3.5 cursor-pointer" onClick={()=>setOpen(o=>({...o,[s.id]:!isOpen}))}>
+    <div className="h-9 w-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-white"><Icon n="book" s={17}/></div>
+    <div className="min-w-0 flex-1"><div className="font-bold truncate">{s.name}</div><div className="text-xs text-slate-500 dark:text-slate-400">{showLabel?subjLabel(s)+' \u00b7 ':''}{notes.length} note{notes.length!==1&&'s'}</div></div>
+    {admin&&<div className="flex" onClick={e=>e.stopPropagation()}>
+     <button title="Add note" className="p-2 rounded-lg hover:bg-indigo-500/15 text-indigo-500" onClick={()=>setModal({t:'note',subjectId:s.id})}><Icon n="plus" s={16}/></button>
+     <button title="Rename" className="p-2 rounded-lg hover:bg-slate-500/15" onClick={()=>setModal({t:'subj',s})}><Icon n="edit" s={16}/></button>
+     <button title="Delete subject" className="p-2 rounded-lg hover:bg-rose-500/15 text-rose-500" onClick={()=>askDelSubject(s)}><Icon n="trash" s={16}/></button></div>}
+    <Icon n="chev" c={'transition-transform text-slate-400 '+(isOpen?'rotate-180':'')}/>
+   </div>
+   {isOpen&&<div className="px-3.5 pb-3.5 space-y-2">
+    {notes.length===0&&<div className="text-sm text-slate-500 py-3 text-center">No notes in this subject yet.{admin&&!db.notes.some(x=>x.subjectId===s.id)&&<div className="mt-2"><button className={btn+' bg-rose-500/10 text-rose-500 hover:bg-rose-500/20'} onClick={()=>askDelSubject(s)}><Icon n="trash" s={15}/>Delete empty subject</button></div>}</div>}
+    {notes.map((n,i)=><div key={n.id} className="group flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl p-3 bg-slate-500/5 dark:bg-white/5 hover:bg-indigo-500/10 transition">
+     <div className="h-10 w-10 shrink-0 rounded-lg grid place-items-center bg-slate-500/10"><Icon n={n.type==='IMG'?'image':'file'}/></div>
+     <div className="min-w-0 flex-1 basis-40"><div className="font-semibold text-sm leading-snug">{n.title}</div>
+      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+       {n.module&&<span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">{n.module}</span>}
+       <span className={'px-2 py-0.5 rounded-full font-bold '+(BADGE[n.type]||BADGE.PDF)}>{n.type}</span>
+       <span className="text-slate-500 dark:text-slate-400">{fmtDate(n.date)}</span>
+       <span className="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300" title="Total downloads"><Icon n="download" s={12}/>{(n.downloads||0).toLocaleString()} download{n.downloads===1?'':'s'}</span></div></div>
+     {admin&&<div className="flex">{canOrder&&<><button title="Move up" aria-label="Move note up" disabled={i===0} className="p-2 rounded-lg hover:bg-indigo-500/15 text-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent" onClick={()=>moveNote(n,-1)}><Icon n="up" s={15}/></button><button title="Move down" aria-label="Move note down" disabled={i===notes.length-1} className="p-2 rounded-lg hover:bg-indigo-500/15 text-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent" onClick={()=>moveNote(n,1)}><Icon n="down" s={15}/></button></>}{n.downloads>0&&<button title="Reset download count" className="p-2 rounded-lg hover:bg-amber-500/15 text-amber-500" onClick={()=>setModal({t:'reset',n})}><Icon n="reset" s={15}/></button>}<button className="p-2 rounded-lg hover:bg-slate-500/15" onClick={()=>setModal({t:'note',note:n})}><Icon n="edit" s={15}/></button>
+      <button title="Move / edit category" className="p-2 rounded-lg hover:bg-indigo-500/15 text-indigo-500" onClick={()=>setModal({t:'move',n})}><Icon n="move" s={15}/></button>
+      <button title="Delete note" className="p-2 rounded-lg hover:bg-rose-500/15 text-rose-500" onClick={()=>setModal({t:'del',what:'note',name:n.title,go:async()=>{const ok=await delFile(n.path);dropCounts([n.id]);upd(d=>({...d,notes:d.notes.filter(x=>x.id!==n.id)}));say(ok?'Note deleted':'Note deleted (file could not be removed from storage)')}})}><Icon n="trash" s={15}/></button></div>}
+     <div className="ml-auto flex gap-2"><button onClick={()=>setModal({t:'preview',n})} className={sec}><Icon n="eye" s={16}/>Preview</button>
+      <button onClick={()=>download(n)} className={pri}><Icon n="download" s={16}/>Download</button></div>
+    </div>)}
+   </div>}
+  </div>};
+
+ const notesX=useMemo(()=>db.notes.map(n=>({...n,downloads:Math.max(0,+((counts&&counts[n.id])??n.downloads)||0)})).sort((a,b)=>a.order-b.order),[db,counts]);
+ const view=useMemo(()=>{
+  if(ql){return db.subjects.map(s=>{const all=notesX.filter(n=>n.subjectId===s.id);const hit=s.name.toLowerCase().includes(ql);const notes=hit?all:all.filter(n=>(n.title+' '+n.module).toLowerCase().includes(ql));return(hit||notes.length)?{s,notes}:null}).filter(Boolean)}
+  return null},[db,ql,notesX]);
+
+ if(loading)return <div className="min-h-[70vh] grid place-items-center"><div className="text-center up"><div className="mx-auto h-10 w-10 rounded-full border-2 border-indigo-500/25 border-t-indigo-500 animate-spin"/><p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Loading notes\u2026</p></div></div>;
+ let trending=[];try{trending=notesX.filter(n=>(n.downloads||0)>0).map(n=>({n,s:db.subjects.find(x=>x.id===n.subjectId)})).filter(x=>x.s).sort((a,b)=>b.n.downloads-a.n.downloads).slice(0,4)}catch(e){console.warn('Trending skipped',e)}
+ return <div className="max-w-5xl mx-auto px-4 pb-16">
+  {/* top bar */}
+  <div className="flex items-center justify-end gap-2 pt-4">
+   <div className="mr-auto flex items-center gap-2 min-w-0"><div className="h-9 w-9 shrink-0 rounded-full p-0.5 bg-gradient-to-br from-indigo-500 to-fuchsia-500">{db.profile.photo?<img src={db.profile.photo} alt="" className="h-full w-full rounded-full object-cover" onError={e=>e.target.style.display='none'}/>:<div className="h-full w-full rounded-full bg-slate-100 dark:bg-slate-900 grid place-items-center text-slate-400"><Icon n="user" s={16}/></div>}</div><span className="font-bold truncate text-sm">{db.profile.name}</span></div>
+   <button onClick={()=>setDark(!dark)} className={sec} title="Toggle theme"><Icon n={dark?'sun':'moon'} s={16}/></button>
+   <button onClick={()=>admin?logout():setModal({t:'login'})} className={admin?pri:sec} title={admin?'Logout Admin':'Admin login'}><Icon n={admin?'unlock':'lock'} s={16}/><span className="hidden sm:inline">{admin?'Logout Admin':'Admin'}</span></button>
+  </div>
+  {/* hero */}
+  <section className="text-center mt-8 up">
+   <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Download Your <span className="bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-amber-400 bg-clip-text text-transparent">Requirement Notes</span></h1>
+   <p className="mt-3 text-slate-600 dark:text-slate-300 max-w-xl mx-auto">Pick your year to browse semester-wise notes. Free to download, no sign-up needed.</p>
+  </section>
+  <nav className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+   {[1,2,3,4].map(y=><button key={y} onClick={()=>{setYear(y);setQ('')}} className={'rounded-2xl p-4 text-left transition hover:-translate-y-1 '+(year===y&&!ql?'bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-xl shadow-indigo-500/30':'glass')}>
+    <div className="text-xs opacity-70 font-semibold">YEAR {y}</div><div className="font-extrabold text-lg">{ORD[y-1]} Year</div>
+    <div className="text-xs opacity-70 mt-0.5">Sem {y*2-1} &amp; {y*2}</div></button>)}
+  </nav>
+  {/* search */}
+  <div className="relative mt-5"><Icon n="search" c="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"/>
+   <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search notes, topics or subjects…" className={inp+' pl-11 py-3.5 text-base rounded-2xl glass'}/></div>
+
+  {/* admin bar */}
+  {admin&&<div className="glass rounded-2xl p-3 mt-4 flex flex-wrap items-center gap-2 up">
+   <span className="text-xs font-bold uppercase tracking-wider text-indigo-500 mr-1">Admin</span>
+   <button className={btn+' bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg shadow-emerald-500/25'} onClick={()=>setModal({t:'sync'})}><Icon n="sync" s={15}/>Sync PDFs from Supabase</button>
+   <button className={pri} onClick={()=>setModal({t:'note'})}><Icon n="upload" s={15}/>Add note</button>
+   <button className={sec} onClick={exportJson}><Icon n="download" s={15}/>Export backup</button>
+   <button className={sec} onClick={()=>importRef.current.click()}><Icon n="upload" s={15}/>Import backup</button>
+   <input ref={importRef} type="file" accept="application/json" hidden onChange={importJson}/>
+   <button className={sec} onClick={()=>setModal({t:'profile'})}><Icon n="edit" s={15}/>Edit profile</button>
+   <button className={sec} onClick={()=>setModal({t:'settings'})}><Icon n="sliders" s={15}/>Settings</button>
+   <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400"><Icon n="download" s={13}/>{notesX.reduce((a,n)=>a+(n.downloads||0),0).toLocaleString()} total downloads</span></div>}
+
+  {ql?<section className="mt-6 space-y-3">
+    <h2 className="font-bold text-lg">Search results <span className="text-slate-500 font-medium text-sm">({view.length})</span></h2>
+    {view.length===0&&<Empty t="Nothing found" d={`No notes or subjects match \u201c${q}\u201d.`}/>}
+    {view.map(({s,notes})=><SubjectCard key={s.id} s={s} notes={notes} showLabel/>)}
+   </section>:<>
+   {trending.length>0&&<section className="mt-6 up">
+    <div className="flex items-center justify-between mb-3"><h2 className="font-extrabold text-xl">🔥 Trending Notes</h2><span className="text-xs text-slate-500">Top {trending.length} most downloaded</span></div>
+    <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
+     {trending.map(({n,s},i)=><div key={n.id} className="snap-start shrink-0 w-[270px] sm:w-[calc(25%-9px)] sm:min-w-[230px] glass rounded-2xl p-4 flex flex-col gap-2 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10">
+      <div className="flex items-center gap-2"><span className={'h-8 min-w-8 px-2 rounded-full grid place-items-center text-xs font-extrabold text-white '+(i===0?'bg-gradient-to-br from-amber-400 to-orange-500':i===1?'bg-gradient-to-br from-slate-400 to-slate-500':i===2?'bg-gradient-to-br from-orange-400 to-amber-700':'bg-gradient-to-br from-indigo-500 to-fuchsia-500')}>#{i+1}</span>
+       <span className="ml-auto px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-300 text-[11px] font-bold">🔥 {(n.downloads||0).toLocaleString()} download{n.downloads===1?'':'s'}</span></div>
+      <div className="font-bold text-sm leading-snug line-clamp-2" title={n.title}>{n.title}</div>
+      <div className="flex flex-wrap gap-1.5 text-[11px]"><span className="px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300 font-semibold">{s.name}</span><span className="px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-300 font-semibold">{ORD[s.year-1]||''} Year · {ORD[s.sem-1]||''} Sem</span></div>
+      <div className="flex gap-2 mt-auto pt-1"><button onClick={()=>setModal({t:'preview',n})} className={sec+' flex-1 justify-center'}><Icon n="eye" s={16}/>Preview</button><button onClick={()=>download(n)} className={pri+' flex-1 justify-center'}><Icon n="download" s={16}/>Download</button></div>
+     </div>)}
+    </div></section>}
+   {/* semesters */}
+   <div className="mt-6 grid gap-6 md:grid-cols-2 items-start">
+    {sems.map(sem=>{const subs=db.subjects.filter(s=>s.year===year&&s.sem===sem);
+     return <section key={sem}>
+      <div className="flex items-center justify-between mb-3"><h2 className="font-extrabold text-xl">{ORD[sem-1]} Semester</h2><span className="text-xs text-slate-500">{subs.length} subject{subs.length!==1&&'s'}</span></div>
+      <div className="space-y-3">
+       {subs.length===0&&<Empty t="No subjects added for this semester yet" d={admin?'Add your first subject below.':'Check back soon!'}/>}
+       {subs.map(s=><SubjectCard key={s.id} s={s} notes={notesX.filter(n=>n.subjectId===s.id)}/>)}
+       {admin&&<AddSubject onAdd={name=>{upd(d=>({...d,subjects:[...d.subjects,{id:uid(),year,sem,name}]}));say('Subject added')}}/>}
+      </div></section>})}
+   </div></>}
+
+  {/* about */}
+  <section className="glass rounded-3xl p-6 mt-12 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left up">
+   <div className="h-24 w-24 shrink-0 rounded-full p-1 bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-amber-400 shadow-xl shadow-indigo-500/30">{db.profile.photo?<img src={db.profile.photo} alt="Profile" className="h-full w-full rounded-full object-cover bg-slate-800" onError={e=>e.target.style.display='none'}/>:<div className="h-full w-full rounded-full bg-slate-100 dark:bg-slate-900 grid place-items-center text-slate-400"><Icon n="user" s={40}/></div>}</div>
+   <div className="flex-1"><h2 className="text-2xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{db.profile.name}</h2>
+    <p className="mt-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">{db.profile.bio}</p>
+    {admin&&<button className={sec+' mt-3'} onClick={()=>setModal({t:'profile'})}><Icon n="edit" s={15}/>Edit profile</button>}</div>
+  </section>
+  {/* donate */}
+  <section className="glass rounded-3xl p-6 sm:p-8 mt-6 text-center bg-gradient-to-br from-indigo-500/10 to-fuchsia-500/10 up">
+   <div className="mx-auto h-12 w-12 rounded-2xl bg-gradient-to-br from-rose-500 to-fuchsia-500 grid place-items-center text-white mb-3"><Icon n="heart" s={22}/></div>
+   <h2 className="text-2xl font-extrabold">Donate / Support</h2>
+   <p className="text-slate-600 dark:text-slate-300 mt-1.5 max-w-md mx-auto text-sm">These notes are free. If they helped you, a small contribution keeps the vault growing.</p>
+   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 max-w-xl mx-auto">{[30,50,80,100].map(a=><button key={a} onClick={()=>pay(a)} className="rounded-2xl py-3.5 text-lg font-extrabold glass transition hover:-translate-y-1 hover:bg-gradient-to-br hover:from-indigo-500 hover:to-fuchsia-500 hover:text-white hover:shadow-xl hover:shadow-indigo-500/30">₹{a}</button>)}</div>
+  </section>
+  {/* footer */}
+  <footer className="mt-10 pt-8 border-t border-slate-500/20 text-center">
+   {SOCIALS.some(s=>db.settings.social[s.k])?<><div className="text-xs font-bold uppercase tracking-[.3em] text-slate-500 mb-4">Social</div>
+    <div className="flex flex-wrap justify-center gap-3">{SOCIALS.filter(s=>db.settings.social[s.k]).map(s=><a key={s.k} href={fix(db.settings.social[s.k])} target="_blank" rel="noopener noreferrer" aria-label={s.l} title={s.l} className="h-11 w-11 rounded-full glass grid place-items-center transition hover:-translate-y-1 hover:bg-indigo-500 hover:text-white"><Icon n={s.i}/></a>)}</div></>:admin&&<div className="text-xs text-slate-500">Add your social links in Admin → Settings to show icons here.</div>}
+   <div className="text-xs text-slate-500 mt-5">Made with ♥ for fellow students · {db.profile.name}</div>
+  </footer>
+
+  {/* modals */}
+  {modal?.t==='login'&&!admin&&<LoginModal onClose={()=>setModal(null)} onLogin={login}/>}
+  {modal?.t==='preview'&&<PreviewModal n={modal.n} subject={(db.subjects.find(s=>s.id===modal.n.subjectId)||{}).name} onClose={()=>setModal(null)} onDownload={download}/>}
+  {modal?.t==='sync'&&<SyncModal db={db} onClose={()=>setModal(null)} onImport={syncImport} say={say}/>}
+  {modal?.t==='reset'&&<Modal title="Reset download count?" onClose={()=>setModal(null)}><p className="text-sm mb-4 text-slate-600 dark:text-slate-300">“{modal.n.title}” has {(modal.n.downloads||0).toLocaleString()} download{modal.n.downloads===1?'':'s'}. Reset it to 0?</p><div className="flex gap-2 justify-end"><button className={sec} onClick={()=>setModal(null)}>Cancel</button><button className={btn+' bg-amber-500 text-white'} onClick={()=>{resetCount(modal.n);setModal(null)}}>Reset to 0</button></div></Modal>}
+  {modal?.t==='settings'&&<SettingsModal st={db.settings} onClose={()=>setModal(null)} say={say} onSave={s=>{upd(d=>({...d,settings:s}));setModal(null);say('Settings saved')}}/>}
+  {modal?.t==='pay'&&<PayModal amt={modal.amt} st={db.settings} onClose={()=>setModal(null)} say={say}/>}
+  {modal?.t==='profile'&&<ProfileModal p={db.profile} onClose={()=>setModal(null)} onSave={p=>{upd(d=>({...d,profile:p}));setModal(null);say('Profile updated')}} say={say}/>}
+  {modal?.t==='subj'&&<RenameModal s={modal.s} onClose={()=>setModal(null)} onSave={name=>{upd(d=>({...d,subjects:d.subjects.map(x=>x.id===modal.s.id?{...x,name}:x)}));setModal(null);say('Subject renamed')}}/>}
+  {modal?.t==='move'&&<MoveModal db={db} note={modal.n} onClose={()=>setModal(null)} say={say} onSave={(sid,title,ns,label)=>{const id=modal.n.id;upd(d=>({...d,subjects:ns&&!d.subjects.some(x=>x.id===ns.id)?[...d.subjects,ns]:d.subjects,notes:d.notes.map(x=>x.id===id?{...x,subjectId:sid,title,order:x.subjectId===sid?x.order:nextOrder(d.notes,sid,id)}:x)}));setModal(null);say('Moved to '+label)}}/>}
+  {modal?.t==='note'&&<NoteModal db={db} init={modal} year={year} onClose={()=>setModal(null)} say={say} onSave={n=>{upd(d=>{const old=d.notes.find(x=>x.id===n.id);
+   if(old)return {...d,notes:d.notes.map(x=>x.id===n.id?{...n,order:old.subjectId===n.subjectId?old.order:nextOrder(d.notes,n.subjectId,n.id)}:x)};
+   return {...d,notes:[...d.notes,{...n,order:nextOrder(d.notes,n.subjectId)}]}});setModal(null);say('Note saved')}}/>}
+  {modal?.t==='del'&&<Modal title={`Delete ${modal.what}?`} onClose={()=>setModal(null)}><p className="text-sm mb-4 text-slate-600 dark:text-slate-300">“{modal.name}” will be removed{modal.what==='subject'&&(modal.empty?' \u2014 it is empty, so no notes will be lost':' along with all its notes')}.</p><div className="flex gap-2 justify-end"><button className={sec} onClick={()=>setModal(null)}>Cancel</button><button className={btn+' bg-rose-500 text-white'} onClick={()=>{modal.go();setModal(null)}}>Delete</button></div></Modal>}
+  {toast&&<div className={'up fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-2xl text-white '+(toast.t==='err'?'bg-rose-500':'bg-emerald-500')}><Icon n={toast.t==='err'?'x':'check'} s={16}/>{toast.m}</div>}
+ </div>}
+
+const Empty=({t,d})=><div className="glass rounded-2xl p-8 text-center border-dashed"><div className="mx-auto h-12 w-12 rounded-2xl bg-slate-500/10 grid place-items-center mb-3 text-slate-400"><Icon n="book" s={22}/></div><div className="font-bold">{t}</div><div className="text-sm text-slate-500 mt-1">{d}</div></div>;
+
+function AddSubject({onAdd}){const [v,setV]=useState('');const go=()=>{if(v.trim()){onAdd(v.trim());setV('')}};
+ return <div className="flex gap-2"><input value={v} onChange={e=>setV(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} placeholder="New subject name" className={inp}/><button onClick={go} className={pri+' shrink-0'}><Icon n="plus" s={16}/>Add Subject</button></div>}
+
+function LoginModal({onClose,onLogin}){const [em,setEm]=useState(''),[pw,setPw]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
+ const go=async()=>{if(busy)return;if(!em.trim()||!pw){setErr('Enter your admin email and password.');return}
+  setBusy(true);setErr('');
+  try{await onLogin(em,pw)}catch(e){setErr(authMsg(e));setPw('');setBusy(false)}};
+ return <Modal title="Admin login" onClose={onClose}>
+  <Field l="Admin email"><input autoFocus type="email" autoComplete="username" inputMode="email" value={em} onChange={e=>{setEm(e.target.value);setErr('')}} onKeyDown={e=>e.key==='Enter'&&go()} className={inp} placeholder="admin@example.com"/></Field>
+  <Field l="Password"><input type="password" autoComplete="current-password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}} onKeyDown={e=>e.key==='Enter'&&go()} className={inp} placeholder="Your password"/></Field>
+  {err&&<div role="alert" className="mb-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-sm px-3 py-2">{err}</div>}
+  <button className={pri+' w-full justify-center'+(busy?' opacity-60 pointer-events-none':'')} onClick={go} disabled={busy}><Icon n="unlock" s={16}/>{busy?'Signing in\u2026':'Sign In'}</button></Modal>}
+
+function RenameModal({s,onClose,onSave}){const [v,setV]=useState(s.name);
+ return <Modal title="Rename subject" onClose={onClose}><Field l="Subject name"><input autoFocus value={v} onChange={e=>setV(e.target.value)} className={inp}/></Field><button className={pri+' w-full justify-center'} onClick={()=>v.trim()&&onSave(v.trim())}>Save</button></Modal>}
+
+function ProfileModal({p,onClose,onSave,say}){const [f,setF]=useState(p);const ref=useRef();
+ const pick=async e=>{const file=e.target.files[0];if(!file)return;try{setF({...f,photo:await shrink(file)})}catch(x){say('Could not read image','err')}};
+ return <Modal title="Edit profile" onClose={onClose}>
+  <div className="flex items-center gap-3 mb-3"><div className="h-16 w-16 rounded-full overflow-hidden bg-slate-500/20 shrink-0">{f.photo&&<img src={f.photo} className="h-full w-full object-cover"/>}</div>
+   <button className={sec} onClick={()=>ref.current.click()}><Icon n="upload" s={15}/>Upload photo</button><input ref={ref} type="file" accept="image/*" hidden onChange={pick}/></div>
+  <Field l="…or paste an image URL"><input value={f.photo.startsWith('data:')?'':f.photo} onChange={e=>setF({...f,photo:e.target.value})} placeholder="https://…" className={inp}/></Field>
+  <Field l="Display name"><input value={f.name} onChange={e=>setF({...f,name:e.target.value})} className={inp}/></Field>
+  <Field l="Short bio"><textarea rows={4} value={f.bio} onChange={e=>setF({...f,bio:e.target.value})} className={inp}/></Field>
+  <button className={pri+' w-full justify-center'} onClick={()=>onSave({...f,name:f.name.trim()||'My Study Vault'})}>Save profile</button></Modal>}
+
+function MoveModal({db,note,onClose,onSave,say}){
+ const cur=db.subjects.find(s=>s.id===note.subjectId);
+ const [title,setTitle]=useState(note.title||'');
+ const [y,setY]=useState(cur?cur.year:1),[sem,setSem]=useState(cur?cur.sem:1),[sid,setSid]=useState(cur?cur.id:'__new__'),[nm,setNm]=useState('');
+ const list=db.subjects.filter(s=>s.year===y&&s.sem===sem);
+ useEffect(()=>{if(sid!=='__new__'&&!list.some(s=>s.id===sid))setSid(list[0]?list[0].id:'__new__')},[y,sem]);
+ const isNew=sid==='__new__'||!list.length;
+ const save=()=>{const t=title.trim();if(!t)return say('Note title is required','err');
+  let target=sid,ns=null,name=(list.find(s=>s.id===sid)||{}).name;
+  if(isNew){const n=nm.trim();if(!n)return say('Type a new subject name or pick an existing one','err');
+   const same=list.find(s=>s.name.trim().toLowerCase()===n.toLowerCase());
+   if(same){target=same.id;name=same.name}else{ns={id:uid(),year:y,sem,name:n};target=ns.id;name=n}}
+  onSave(target,t,ns,`${name} (${ORD[y-1]} Year \u00b7 ${ORD[sem-1]} Sem)`)};
+ return <Modal title="Move / edit category" onClose={onClose}>
+  <Field l="Note title"><input autoFocus className={inp} value={title} onChange={e=>setTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&save()} placeholder="Clean up the file name"/></Field>
+  <div className="grid grid-cols-2 gap-3"><Field l="Year"><select className={inp} value={y} onChange={e=>{const v=+e.target.value;setY(v);setSem(v*2-1)}}>{[1,2,3,4].map(v=><option key={v} value={v}>{ORD[v-1]} Year</option>)}</select></Field>
+   <Field l="Semester"><select className={inp} value={sem} onChange={e=>setSem(+e.target.value)}>{[y*2-1,y*2].map(v=><option key={v} value={v}>{ORD[v-1]} Semester (Sem {v})</option>)}</select></Field></div>
+  <Field l="Subject"><select className={inp} value={isNew?'__new__':sid} onChange={e=>setSid(e.target.value)}>{list.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}<option value="__new__">\uff0b New subject\u2026</option></select></Field>
+  {isNew&&<Field l="New subject name"><input className={inp} value={nm} onChange={e=>setNm(e.target.value)} onKeyDown={e=>e.key==='Enter'&&save()} placeholder="e.g. Engineering Mathematics"/></Field>}
+  <button className={pri+' w-full justify-center'} onClick={save}><Icon n="move" s={16}/>Save &amp; Move</button></Modal>}
+
+function NoteModal({db,init,year,onClose,onSave,say}){
+ const ex=init.note;const subj=id=>db.subjects.find(s=>s.id===id);
+ const s0=ex?subj(ex.subjectId):init.subjectId?subj(init.subjectId):null;
+ const [y,setY]=useState(s0?s0.year:year),[sem,setSem]=useState(s0?s0.sem:year*2-1),[sid,setSid]=useState(s0?s0.id:'');
+ const [f,setF]=useState(ex||{title:'',module:'',type:'PDF',url:'',date:today()});const ref=useRef();
+ const [pick,setPick]=useState(null),[prog,setProg]=useState(null);const busy=prog!==null;
+ const list=db.subjects.filter(s=>s.year===y&&s.sem===sem);
+ useEffect(()=>{if(!list.some(s=>s.id===sid))setSid(list[0]?.id||'')},[y,sem]);
+ const choose=e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>MAX_MB*1024*1024){say(`File is over ${MAX_MB} MB \u2014 please pick a smaller file`,'err');e.target.value='';return}
+  setPick(fl);setF({...f,type:typeOf(fl.name),title:f.title||fl.name.replace(/\.[^.]+$/,'')})};
+ const save=async()=>{if(busy)return;if(!sid)return say('Pick a subject first','err');if(!f.title.trim())return say('Note title is required','err');
+  if(!pick&&!f.url.trim())return say('Choose a file to upload (or paste a link)','err');
+  let n={...f,id:f.id||uid(),subjectId:sid,title:f.title.trim()};delete n.downloads;
+  if(pick){try{setProg(0);const up=await uploadFile(pick,setProg);n={...n,url:up.url,path:up.path,fileName:pick.name,size:pick.size,type:typeOf(pick.name)}}catch(e){setProg(null);return say('Upload failed: '+e.message,'err')}}
+  if(ex&&ex.path&&n.path!==ex.path)delFile(ex.path);
+  onSave(n)};
+ return <Modal title={ex?'Edit note':'Add note'} onClose={onClose}>
+  <div className="grid grid-cols-2 gap-3"><Field l="Year"><select className={inp} value={y} onChange={e=>{const v=+e.target.value;setY(v);setSem(v*2-1)}}>{[1,2,3,4].map(v=><option key={v} value={v}>{ORD[v-1]} Year</option>)}</select></Field>
+   <Field l="Semester"><select className={inp} value={sem} onChange={e=>setSem(+e.target.value)}>{[y*2-1,y*2].map(v=><option key={v} value={v}>{ORD[v-1]} Semester</option>)}</select></Field></div>
+  <Field l="Subject">{list.length?<select className={inp} value={sid} onChange={e=>setSid(e.target.value)}>{list.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>:<div className="text-sm text-amber-500">No subjects here yet — add one in that semester first.</div>}</Field>
+  <Field l="Note title"><input className={inp} value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="e.g. Thermodynamics — Full Notes"/></Field>
+  <Field l="Unit / Module / Topic"><input className={inp} value={f.module} onChange={e=>setF({...f,module:e.target.value})} placeholder="e.g. Unit 3"/></Field>
+  <div className="mb-3"><span className="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Upload file</span>
+   <input ref={ref} type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.jpg,.png" onChange={choose}/>
+   <button type="button" disabled={busy} onClick={()=>ref.current.click()} className="w-full rounded-xl border-2 border-dashed border-indigo-500/40 hover:border-indigo-500 hover:bg-indigo-500/5 transition p-4 text-center disabled:opacity-60">
+    <Icon n="upload" s={22} c="mx-auto text-indigo-500"/>
+    <div className="text-sm font-semibold mt-1 truncate">{pick?pick.name:f.fileName||(f.url?(f.url.startsWith('data:')?'File attached':'Existing link kept \u2014 pick a file to replace it'):'Choose a file')}</div>
+    <div className="text-[11px] text-slate-500">{pick?fmtSize(pick.size):`PDF, DOC(X), PPT(X), ZIP, JPG, PNG \u00b7 up to ${MAX_MB} MB`}</div></button></div>
+  <Field l="…or paste a link instead (optional)"><input className={inp} disabled={busy||!!pick} value={f.url.startsWith('data:')||pick?'':f.url} onChange={e=>setF({...f,url:e.target.value,path:'',fileName:'',size:0,type:typeOf(e.target.value)==='PDF'?f.type:typeOf(e.target.value)})} placeholder="https://drive.google.com/…"/></Field>
+  <div className="grid grid-cols-2 gap-3"><Field l="File type"><select className={inp} value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option>PDF</option><option>DOCX</option><option>PPT</option><option>ZIP</option><option>IMG</option></select></Field>
+   <Field l="Upload date"><input type="date" className={inp} value={f.date} onChange={e=>setF({...f,date:e.target.value})}/></Field></div>
+  {busy&&<div className="mb-3"><div className="flex justify-between text-xs font-semibold mb-1"><span>{prog<100?'Uploading\u2026':'Saving\u2026'}</span><span>{prog}%</span></div><div className="h-2 rounded-full bg-slate-500/20 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 transition-all duration-200" style={{width:prog+'%'}}/></div></div>}
+  <button disabled={busy} className={pri+' w-full justify-center disabled:opacity-60'} onClick={save}><Icon n={pick?'upload':'check'} s={16}/>{busy?'Uploading\u2026':pick?'Upload & save note':'Save note'}</button></Modal>}
+
+function SyncModal({db,onClose,onImport,say}){
+ const [st,setSt]=useState('loading'),[err,setErr]=useState(''),[items,setItems]=useState([]),[total,setTotal]=useState(0);
+ const pre=db.subjects.find(s=>s.year===1&&s.sem===1&&s.name==='Imported Notes');
+ const [y,setY]=useState(1),[sem,setSem]=useState(1),[sid,setSid]=useState(pre?pre.id:'__new__'),[nm,setNm]=useState('Imported Notes');
+ const list=db.subjects.filter(s=>s.year===y&&s.sem===sem);
+ useEffect(()=>{if(sid!=='__new__'&&!list.some(s=>s.id===sid)){const m=list.find(s=>s.name==='Imported Notes');setSid(m?m.id:'__new__')}},[y,sem]);
+ const load=async()=>{setSt('loading');setErr('');
+  try{const files=await listBucket();setTotal(files.length);
+   const fresh=files.filter(f=>{const u=publicUrl(f.name);return!db.notes.some(n=>sameUrl(n.url,u)||(n.path&&n.path===f.name))})
+    .map(f=>({path:f.name,url:publicUrl(f.name),title:cleanTitle(f.name),fileName:f.name.replace(/^\d{8,}[_-]?/,''),size:(f.metadata&&f.metadata.size)||0,date:(f.created_at||'').slice(0,10)||today(),type:typeOf(f.name),on:true}));
+   setItems(fresh);setSt('ready')}
+  catch(e){setErr((e&&e.message)||String(e));setSt('error')}};
+ useEffect(()=>{load()},[]);
+ const on=items.filter(i=>i.on),setI=(k,v)=>setItems(a=>a.map((x,j)=>j===k?{...x,...v}:x));
+ const go=()=>{if(!on.length)return say('Select at least one file','err');
+  if(sid==='__new__'){const ns={id:uid(),year:y,sem,name:nm.trim()||'Imported Notes'};onImport(on,ns.id,ns)}else onImport(on,sid,null)};
+ return <Modal title="Sync from Supabase bucket" onClose={onClose}>
+  {st==='loading'&&<div className="py-8 text-center"><div className="mx-auto h-10 w-10 rounded-full border-2 border-indigo-500/25 border-t-indigo-500 animate-spin"/><p className="mt-3 text-sm text-slate-500">Reading the “{SUPABASE_BUCKET}” bucket…</p></div>}
+  {st==='error'&&<div className="py-4 text-center"><p className="text-sm text-rose-500 font-semibold mb-1">Could not read the bucket</p><p className="text-xs text-slate-500 mb-3">{err}</p><p className="text-[11px] text-slate-500 mb-3">The bucket needs a SELECT policy for the anon role on storage.objects so the file list can be read.</p><button className={sec} onClick={load}><Icon n="sync" s={15}/>Try again</button></div>}
+  {st==='ready'&&items.length===0&&<div className="py-6 text-center"><div className="mx-auto h-12 w-12 rounded-2xl bg-emerald-500/15 grid place-items-center text-emerald-500 mb-3"><Icon n="check" s={22}/></div>
+   <div className="font-bold">{total?'Everything is already synced':'No files found in the bucket'}</div>
+   <p className="text-sm text-slate-500 mt-1">{total?`All ${total} file${total===1?'':'s'} in Supabase already exist in your notes.`:'If you know files are there, check that the bucket has a SELECT policy for anon.'}</p>
+   <button className={sec+' mt-4'} onClick={load}><Icon n="sync" s={15}/>Check again</button></div>}
+  {st==='ready'&&items.length>0&&<>
+   <p className="text-sm text-slate-600 dark:text-slate-300 mb-3"><b>{items.length}</b> new file{items.length===1?'':'s'} found in Supabase ({total-items.length} already imported). Choose where to put them.</p>
+   <div className="grid grid-cols-2 gap-3"><Field l="Year"><select className={inp} value={y} onChange={e=>{const v=+e.target.value;setY(v);setSem(v*2-1)}}>{[1,2,3,4].map(v=><option key={v} value={v}>{ORD[v-1]} Year</option>)}</select></Field>
+    <Field l="Semester"><select className={inp} value={sem} onChange={e=>setSem(+e.target.value)}>{[y*2-1,y*2].map(v=><option key={v} value={v}>{ORD[v-1]} Semester</option>)}</select></Field></div>
+   <Field l="Subject"><select className={inp} value={sid} onChange={e=>setSid(e.target.value)}>{list.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}<option value="__new__">+ Create new subject…</option></select></Field>
+   {sid==='__new__'&&<Field l="New subject name"><input className={inp} value={nm} onChange={e=>setNm(e.target.value)}/></Field>}
+   <div className="flex items-center justify-between mb-2"><span className="text-xs font-bold uppercase tracking-wider text-indigo-500">Files ({on.length}/{items.length})</span>
+    <button className="text-xs font-semibold text-indigo-500" onClick={()=>setItems(a=>a.map(x=>({...x,on:on.length!==items.length})))}>{on.length===items.length?'Select none':'Select all'}</button></div>
+   <div className="max-h-56 overflow-y-auto space-y-1.5 mb-4 pr-1">{items.map((it,k)=><div key={it.path} className="flex items-center gap-2 rounded-xl p-2 bg-slate-500/5 dark:bg-white/5">
+    <input type="checkbox" checked={it.on} onChange={e=>setI(k,{on:e.target.checked})} className="h-4 w-4 shrink-0 accent-indigo-500"/>
+    <input className={inp+' !py-1.5 flex-1 min-w-0'} value={it.title} onChange={e=>setI(k,{title:e.target.value})} aria-label="Note title"/>
+    <span className={'px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 '+(BADGE[it.type]||BADGE.PDF)}>{it.type}</span></div>)}</div>
+   <button className={pri+' w-full justify-center'} onClick={go}><Icon n="sync" s={16}/>Import {on.length} to Firebase</button></>}
+ </Modal>}
+
+function PayModal({amt,st,onClose,say}){
+ const link=`upi://pay?pa=${encodeURIComponent(st.upi)}&pn=${encodeURIComponent(st.payee||'')}&am=${amt}&cu=INR`;
+ const svg=useMemo(()=>{try{const qr=qrcode(0,'M');qr.addData(link);qr.make();return qr.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){return''}},[link]);
+ const copy=async()=>{try{await navigator.clipboard.writeText(st.upi);say('UPI ID copied')}catch(e){try{const t=document.createElement('textarea');t.value=st.upi;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();say('UPI ID copied')}catch(x){say('Copy failed — select the ID manually','err')}}};
+ return <Modal title={`Support with ₹${amt}`} onClose={onClose}>
+  <div className="mx-auto w-52 h-52 rounded-2xl bg-white p-3 shadow-lg grid place-items-center">{svg?<div className="w-full h-full [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{__html:svg}}/>:<span className="text-xs text-slate-500 text-center">QR unavailable — use the button below</span>}</div>
+  <p className="text-center text-sm mt-3 text-slate-500 dark:text-slate-400">Scan with any UPI app to pay <b className="text-slate-800 dark:text-slate-100">₹{amt}</b>{st.payee&&<> to <b className="text-slate-800 dark:text-slate-100">{st.payee}</b></>}</p>
+  <a href={link} target="_top" rel="noopener" className={pri+' w-full justify-center mt-4'}><Icon n="phone" s={16}/>Pay via UPI App</a>
+  <button onClick={copy} className={sec+' w-full justify-center mt-2'}><Icon n="copy" s={16}/>Copy UPI ID: {st.upi}</button>
+  <p className="text-[11px] text-center text-slate-500 mt-3">The app button works on phones with a UPI app installed. Thank you! ♥</p></Modal>}
+
+function SettingsModal({st,onClose,onSave}){
+ const [f,setF]=useState({upi:st.upi||'',payee:st.payee||'',social:{...st.social}});
+ const setS=(k,v)=>setF({...f,social:{...f.social,[k]:v}});
+ const H=({t})=><div className="text-xs font-bold uppercase tracking-wider text-indigo-500 mt-5 mb-2">{t}</div>;
+ return <Modal title="Admin settings" onClose={onClose}>
+  <H t="UPI donations"/>
+  <Field l="UPI ID"><input className={inp} value={f.upi} onChange={e=>setF({...f,upi:e.target.value.trim()})} placeholder="myname@upi"/></Field>
+  <Field l="Payee name"><input className={inp} value={f.payee} onChange={e=>setF({...f,payee:e.target.value})} placeholder="Your name"/></Field>
+  <H t="Social links (blank = hidden)"/>
+  {SOCIALS.map(s=><Field key={s.k} l={s.l}><input className={inp} value={f.social[s.k]||''} onChange={e=>setS(s.k,e.target.value.trim())} placeholder={s.ph}/></Field>)}
+  <button className={pri+' w-full justify-center'} onClick={()=>onSave({...st,...f})}><Icon n="check" s={16}/>Save settings</button>
+  <H t="Security"/>
+  <p className="text-[11px] text-slate-500">Admin access is protected by Firebase Authentication (email &amp; password). Change the password from the Firebase console.</p></Modal>}
+
+/* ---------- In-browser preview ---------- */
+const kindOf=n=>{
+ let u=(n.url||'').trim();
+ if(u.startsWith('data:'))return{u,k:/^data:image/.test(u)?'img':/^data:application\/pdf/.test(u)?'frame':'none'};
+ try{const x=new URL(u);x.searchParams.delete('download');u=x.toString()}catch(e){}            // strip ?download=
+ const g=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
+ if(g)return{u:`https://drive.google.com/file/d/${g[1]}/preview`,k:'frame'};                  // Drive: /view -> /preview
+ const ext=((u.split(/[?#]/)[0].match(/\.(\w+)$/)||[])[1]||((n.fileName||'').match(/\.(\w+)$/)||[])[1]||'').toLowerCase();
+ if(/^(docx?|pptx?)$/.test(ext)||(!ext&&(n.type==='DOCX'||n.type==='PPT')))return{u:`https://docs.google.com/gview?url=${encodeURIComponent(u)}&embedded=true`,k:'frame'};
+ if(ext==='zip'||n.type==='ZIP')return{u,k:'none'};
+ if(/^(png|jpe?g|gif|webp)$/.test(ext)||(!ext&&n.type==='IMG'))return{u,k:'img'};
+ return{u,k:'frame'}};
+
+function PreviewModal({n,subject,onClose,onDownload}){
+ const info=useMemo(()=>kindOf(n),[n]),isData=(n.url||'').startsWith('data:');
+ const [blob,setBlob]=useState(null),[ok,setOk]=useState(false);
+ useEffect(()=>{const k=e=>e.key==='Escape'&&onClose();document.addEventListener('keydown',k);const o=document.body.style.overflow;document.body.style.overflow='hidden';
+  return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=o}},[]);
+ useEffect(()=>{if(!isData||info.k!=='frame')return;let u;fetch(n.url).then(r=>r.blob()).then(b=>{u=URL.createObjectURL(b);setBlob(u)}).catch(()=>{});return()=>{u&&URL.revokeObjectURL(u)}},[n.url]);
+ useEffect(()=>{const t=setTimeout(()=>setOk(true),20000);return()=>clearTimeout(t)},[]);
+ const src=isData&&info.k==='frame'?blob:info.u;
+ return <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/70 backdrop-blur-sm" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
+  <div role="dialog" aria-modal="true" aria-label={'Preview: '+n.title} className="up flex flex-col w-full h-[92vh] sm:h-[88vh] max-w-6xl rounded-2xl overflow-hidden bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl">
+   <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-3 sm:p-4 border-b border-slate-200/70 dark:border-white/10">
+    <div className="min-w-0 flex-1 basis-48"><div className="font-bold leading-snug truncate">{n.title}</div>
+     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+      {subject&&<span className="px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300 font-semibold">{subject}</span>}
+      {n.module&&<span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">{n.module}</span>}
+      <span className={'px-2 py-0.5 rounded-full font-bold '+(BADGE[n.type]||BADGE.PDF)}>{n.type}</span></div></div>
+    <button onClick={()=>onDownload(n)} className={pri}><Icon n="download" s={16}/><span>Download {n.type}</span></button>
+    <button onClick={onClose} aria-label="Close preview" title="Close (Esc)" className={btn+' bg-rose-500 text-white shadow-lg shadow-rose-500/25'}><Icon n="x" s={18}/><span className="hidden sm:inline">Close</span></button>
+   </div>
+   <div className="relative flex-1 min-h-0 bg-slate-100/60 dark:bg-black/30">
+    {info.k==='none'?<div className="absolute inset-0 grid place-items-center p-6 text-center"><div><div className="mx-auto h-14 w-14 rounded-2xl bg-slate-500/10 grid place-items-center text-slate-400 mb-3"><Icon n="file" s={26}/></div><div className="font-bold">No preview for this file type</div><p className="text-sm text-slate-500 mt-1 mb-4">Download it to open on your device.</p><button onClick={()=>onDownload(n)} className={pri}><Icon n="download" s={16}/>Download {n.type}</button></div></div>
+    :<>
+     {!ok&&<div className="absolute inset-0 grid place-items-center"><div className="text-center"><div className="mx-auto h-10 w-10 rounded-full border-2 border-indigo-500/25 border-t-indigo-500 animate-spin"/><p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Loading preview…</p></div></div>}
+     {src&&(info.k==='img'
+      ?<img src={src} alt={n.title} onLoad={()=>setOk(true)} onError={()=>setOk(true)} className={'absolute inset-0 w-full h-full object-contain p-2 transition-opacity duration-300 '+(ok?'opacity-100':'opacity-0')}/>
+      :<iframe src={src} title={n.title} allow="fullscreen" onLoad={()=>setOk(true)} className={'absolute inset-0 w-full h-full border-0 bg-white transition-opacity duration-300 '+(ok?'opacity-100':'opacity-0')}/>)}
+    </>}
+   </div>
+   <div className="px-4 py-2.5 text-xs text-center text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-white/10">Preview not loading on your mobile browser? Click Download PDF above to open directly.</div>
+  </div></div>}
+
+class Boundary extends React.Component{
+ constructor(p){super(p);this.state={e:null}}
+ static getDerivedStateFromError(e){return{e}}
+ componentDidCatch(e,i){console.error('App crashed',e,i)}
+ render(){return this.state.e?<div className="max-w-xl mx-auto p-8 text-center"><h1 className="text-2xl font-extrabold mb-2">Something went wrong</h1><p className="text-sm text-slate-500 mb-3">Your data is safe in the cloud. Reload the page; if it persists, open the browser console and share the error below.</p><pre className="text-left text-xs bg-slate-500/10 rounded-xl p-3 overflow-auto">{String(this.state.e&&this.state.e.stack||this.state.e)}</pre><button className={pri+' mt-4'} onClick={()=>location.reload()}>Reload</button></div>:this.props.children}}
+ReactDOM.createRoot(document.getElementById('root')).render(<Boundary><App/></Boundary>);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "appId": "com.deborshi.classnote",
+  "appName": "Deborshi's Class Note",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.supabase.co"
+    ]
+  }
+}
